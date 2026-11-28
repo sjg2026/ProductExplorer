@@ -2,10 +2,11 @@
 package com.example.productexplorer
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModelProvider
@@ -19,16 +20,21 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        Log.d("MainActivityTest", "MainActivity started")
+
         enableEdgeToEdge()
 
         // Get the ViewModel
         productViewModel =
             ViewModelProvider(this)[ProductViewModel::class.java]
 
-        // Make the API request only when the Activity is first created
         if (savedInstanceState == null) {
-           // productViewModel.loadProducts()
+
+            Log.d("MainActivityTest", "Starting API test")
             productViewModel.searchProducts("phone")
+
+            Log.d("MainActivityTest", "Starting Room test")
+            productViewModel.testRoomDatabase()
         }
 
         setContent {
@@ -36,11 +42,6 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
-
-//                    ProductApiTestScreen(
-//                        viewModel = productViewModel,
-//                        modifier = Modifier.padding(innerPadding)
-//                    )
                 }
             }
         }
