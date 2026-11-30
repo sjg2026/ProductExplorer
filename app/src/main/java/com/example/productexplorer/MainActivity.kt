@@ -7,9 +7,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.productexplorer.ui.screens.ProductScreen
+import com.example.productexplorer.ui.screens.FavoritesScreen
 import com.example.productexplorer.ui.theme.ProductExplorerTheme
 import com.example.productexplorer.viewmodel.ProductViewModel
 
@@ -24,75 +38,80 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
 
-        // Get the ViewModel
         productViewModel =
             ViewModelProvider(this)[ProductViewModel::class.java]
 
-        if (savedInstanceState == null) {
-
-            Log.d("MainActivityTest", "Starting API test")
-            productViewModel.searchProducts("phone")
-
-            Log.d("MainActivityTest", "Starting Room test")
-            productViewModel.testRoomDatabase()
-        }
-
         setContent {
             ProductExplorerTheme {
+                val navController = rememberNavController()
+
                 Scaffold(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    bottomBar = {
+                        NavigationBar {
+                            val navBackStackEntry =
+                                navController.currentBackStackEntryAsState()
+
+                            val currentRoute =
+                                navBackStackEntry.value?.destination?.route
+
+                            NavigationBarItem(
+                                selected = currentRoute == "products",
+                                onClick = {
+                                    navController.navigate("products") {
+                                        launchSingleTop = true
+                                        popUpTo("products") {
+                                            inclusive = false
+                                        }
+                                    }
+                                },
+                                icon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Home,
+                                        contentDescription = "Products"
+                                    )
+                                },
+                                label = { Text("Products") }
+                            )
+
+                            NavigationBarItem(
+                                selected = currentRoute == "favorites",
+                                onClick = {
+                                    navController.navigate("favorites") {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                icon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Favorite,
+                                        contentDescription = "Favorites"
+                                    )
+                                },
+                                label = { Text("Favorites") }
+                            )
+                        }
+                    }
                 ) { innerPadding ->
+
+                    NavHost(
+                        navController = navController,
+                        startDestination = "products",
+                        modifier = Modifier.padding(innerPadding)
+                    ) {
+                        composable("products") {
+                            ProductScreen(
+                                viewModel = productViewModel
+                            )
+                        }
+
+                        composable("favorites") {
+                            FavoritesScreen(
+                                viewModel = productViewModel
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 }
-
-//@Composable
-//fun ProductApiTestScreen(
-//    viewModel: ProductViewModel,
-//    modifier: Modifier = Modifier
-//) {
-//    Column(
-//        modifier = modifier
-//            .fillMaxSize()
-//            .verticalScroll(rememberScrollState())
-//            .padding(16.dp)
-//    ) {
-//
-//        Text("Product Explorer")
-//
-//        Spacer(modifier = Modifier.height(16.dp))
-//
-//        when {
-//            viewModel.isLoading -> {
-//                Text("Loading products...")
-//            }
-//
-//            viewModel.errorMessage != null -> {
-//                Text("Error: ${viewModel.errorMessage}")
-//            }
-//
-//            viewModel.products.isNotEmpty() -> {
-//
-//                Text("Products received: ${viewModel.products.size}")
-//
-//                Spacer(modifier = Modifier.height(12.dp))
-//
-//                viewModel.products.forEach { product ->
-//
-//                    Text("ID: ${product.id}")
-//                    Text("Name: ${product.title}")
-//                    Text("Price: $${product.price}")
-//                    Text("Category: ${product.category}")
-//
-//                    Spacer(modifier = Modifier.height(16.dp))
-//                }
-//            }
-//
-//            else -> {
-//                Text("No products found.")
-//            }
-//        }
-//    }
-//}

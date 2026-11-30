@@ -32,6 +32,10 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
+    var favoriteProducts by mutableStateOf<List<ProductEntity>>(emptyList())
+        private set
+
+
     // MILESTONE 1: Get products from API
     fun loadProducts() {
         viewModelScope.launch {
@@ -97,13 +101,72 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    // MILESTONE 2: Insert, retrieve and delete sample records
+
+    // MILESTONE 3: Load favorites from Room
+    fun loadFavorites() {
+        viewModelScope.launch {
+            try {
+                favoriteProducts = repository.getFavoriteProducts()
+
+                Log.d(
+                    "Favorites",
+                    "Favorites loaded: ${favoriteProducts.size}"
+                )
+            } catch (e: Exception) {
+                Log.e("Favorites", "Could not load favorites", e)
+            }
+        }
+    }
+
+    // MILESTONE 3: Save an API product as a favorite
+    fun addFavorite(product: Product) {
+        viewModelScope.launch {
+            try {
+                val favorite = ProductEntity(
+                    id = product.id,
+                    title = product.title,
+                    description = product.description,
+                    price = product.price,
+                    category = product.category,
+                    rating = product.rating,
+                    thumbnail = product.thumbnail
+                )
+
+                repository.saveFavorite(favorite)
+
+                // Refresh the favorites list
+                loadFavorites()
+
+                Log.d("Favorites", "Saved: ${product.title}")
+            } catch (e: Exception) {
+                Log.e("Favorites", "Could not save favorite", e)
+            }
+        }
+    }
+
+    // MILESTONE 3: Remove a favorite
+    fun removeFavorite(product: ProductEntity) {
+        viewModelScope.launch {
+            try {
+                repository.deleteFavorite(product)
+
+                // Refresh the favorites list
+                loadFavorites()
+
+                Log.d("Favorites", "Removed: ${product.title}")
+            } catch (e: Exception) {
+                Log.e("Favorites", "Could not remove favorite", e)
+            }
+        }
+    }
+
+
     fun testRoomDatabase() {
         viewModelScope.launch {
             try {
                 Log.d("RoomTest", "Starting Room database test")
 
-                // Create 3 sample records
+
                 val sampleProducts = listOf(
                     ProductEntity(
                         id = 9001,
@@ -134,7 +197,7 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
                     )
                 )
 
-                // Insert all 3 products
+
                 sampleProducts.forEach { product ->
                     repository.saveFavorite(product)
                 }
@@ -179,7 +242,6 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    // MILESTONE 2: Check saved records after restarting the app
     fun checkSavedProducts() {
         viewModelScope.launch {
             try {
